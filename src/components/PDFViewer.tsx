@@ -20,8 +20,8 @@ interface PDFViewerProps {
 export const PDFViewer = ({ file, pageNumber, onScroll, syncScrollTop, onDocumentLoadSuccess, onTextLayerRendered, onLineNumbersExtracted }: PDFViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
-  const [numPages, setNumPages] = useState<number>(0);
-  const [pageHeight, setPageHeight] = useState<number>(0);
+  const [_numPages, setNumPages] = useState<number>(0);
+  const [_pageHeight, setPageHeight] = useState<number>(0);
 
   useEffect(() => {
     if (syncScrollTop !== null && syncScrollTop !== undefined && containerRef.current) {
@@ -83,12 +83,11 @@ export const PDFViewer = ({ file, pageNumber, onScroll, syncScrollTop, onDocumen
               </div>
             </div>
           }
-          error={(error) => {
-            console.error('PDF Document error:', error);
+          error={() => {
             return (
               <div className="flex flex-col items-center justify-center p-8 min-h-[600px] text-red-600">
                 <p className="font-semibold mb-2 text-lg">Error loading PDF</p>
-                <p className="text-sm">{error.message || 'Please try a different file.'}</p>
+                <p className="text-sm">Please try a different file.</p>
                 <p className="text-xs mt-2 text-gray-500">Check the browser console for details</p>
               </div>
             );
@@ -101,7 +100,7 @@ export const PDFViewer = ({ file, pageNumber, onScroll, syncScrollTop, onDocumen
             renderTextLayer={true}
             renderAnnotationLayer={true}
             onLoadSuccess={async (page) => {
-              setPageHeight(page.height);
+              setPageHeight(page.height); // Keep for potential future use
               
               // Extract line numbers from canvas using OCR
               // Wait longer for canvas to fully render

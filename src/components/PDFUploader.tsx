@@ -1,19 +1,25 @@
 import { useRef } from 'react';
+import { isRTFFile } from '../utils/rtfUtils';
 
-interface PDFUploaderProps {
+interface FileUploaderProps {
   onFileSelect: (file: File) => void;
   loading?: boolean;
 }
 
-export const PDFUploader = ({ onFileSelect, loading }: PDFUploaderProps) => {
+export const FileUploader = ({ onFileSelect, loading }: FileUploaderProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file && file.type === 'application/pdf') {
-      onFileSelect(file);
-    } else if (file) {
-      alert('Please select a PDF file');
+    if (file) {
+      const isPDF = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      const isRTF = isRTFFile(file);
+      
+      if (isPDF || isRTF) {
+        onFileSelect(file);
+      } else {
+        alert('Please select a PDF or RTF file');
+      }
     }
   };
 
@@ -26,7 +32,7 @@ export const PDFUploader = ({ onFileSelect, loading }: PDFUploaderProps) => {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".pdf,application/pdf"
+        accept=".pdf,application/pdf,.rtf,application/rtf,text/rtf,application/x-rtf"
         onChange={handleFileChange}
         className="hidden"
         disabled={loading}
@@ -36,11 +42,14 @@ export const PDFUploader = ({ onFileSelect, loading }: PDFUploaderProps) => {
         disabled={loading}
         className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
       >
-        {loading ? 'Loading PDF...' : 'Upload PDF'}
+        {loading ? 'Loading...' : 'Upload Transcript (PDF or RTF)'}
       </button>
     </div>
   );
 };
+
+// Keep PDFUploader for backward compatibility
+export const PDFUploader = FileUploader;
 
 
 

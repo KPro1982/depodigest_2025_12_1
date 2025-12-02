@@ -19,11 +19,8 @@ export const extractTextFromPage = async (
   const viewport = page.getViewport({ scale: 1.0 });
   console.log(`Page viewport: width=${viewport.width}, height=${viewport.height}`);
   
-  // Try to get text content with normalizeWhitespace disabled to preserve all text
-  const textContent = await page.getTextContent({
-    normalizeWhitespace: false,
-    disableCombineTextItems: true, // Don't combine text items - we want individual items
-  });
+  // Get text content from the page
+  const textContent = await page.getTextContent();
   
   // Extract all text items with their positions
   interface TextItem {
@@ -360,7 +357,11 @@ export const extractLineNumbersFromCanvas = async (
     const BOTTOM_MARGIN_PX = (BOTTOM_MARGIN_MM * 72) / 25.4; // Convert mm to pixels at 72 DPI
     const maxCanvasY = canvas.height - BOTTOM_MARGIN_PX; // Maximum canvas Y to include (skip bottom 5mm)
     
-    for (const word of data.words) {
+    // Type assertion for tesseract.js OCR data
+    const ocrData = data as { words?: Array<{ text: string; bbox: { x0: number; y0: number; x1: number; y1: number } }> };
+    const words = ocrData.words || [];
+    
+    for (const word of words) {
       // OCR coordinates are in the scaled canvas, so divide by scale
       const y = word.bbox.y0 / scale; // Canvas Y (top to bottom), unscaled
       const x = word.bbox.x0 / scale; // Canvas X (left to right), unscaled
